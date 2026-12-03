@@ -842,7 +842,8 @@ function montarNichos() {
     const total = (nichos[i].videos || []).length;
     let falhas = 0;
     const atualiza = () => { $('.aviso', painel).hidden = total - falhas >= 3; };
-    painel.addEventListener('falhou', () => { falhas++; atualiza(); });
+    // espaço sem vídeo (arquivo .mp4 ainda não colocado) some da grade: a marca só vê os vídeos que existem
+    painel.addEventListener('falhou', (e) => { falhas++; const item = e.target.closest('.item-nicho'); if (item) item.hidden = true; atualiza(); });
     atualiza();
   });
   paineis.querySelectorAll('.vid').forEach(box => {
