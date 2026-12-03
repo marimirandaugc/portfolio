@@ -167,7 +167,6 @@ section{scroll-margin-top:84px}
 .abas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:34px}
 .aba{font-family:var(--mao);font-size:16px;background:var(--branco);border:var(--borda);padding:8px 16px;border-radius:0}
 .aba[aria-selected=true]{background:var(--lilas);box-shadow:3px 3px 0 var(--preto)}
-.aviso{text-align:center;font-size:14px;color:var(--uva);margin-bottom:18px}
 .grade-videos{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
 .item-nicho .legenda{margin-top:8px;font-size:15px;line-height:1.3}
 .item-nicho .legenda .mao{display:block;font-size:14px;color:#3a3a3a}
@@ -833,18 +832,13 @@ function montarNichos() {
   const nomeVisivel = (n, i) => (LANG === 'en' && nomesEn[i]) || n.nome;
   abas.innerHTML = nichos.map((n, i) => `<button class="aba" role="tab" type="button" id="aba-${slug(n.nome)}" aria-controls="painel-${slug(n.nome)}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-c="${slug(n.nome)}">${esc(nomeVisivel(n, i))}</button>`).join('');
   paineis.innerHTML = nichos.map((n, i) => `<div role="tabpanel" id="painel-${slug(n.nome)}" aria-labelledby="aba-${slug(n.nome)}" ${i === 0 ? '' : 'hidden'}>
-      <p class="aviso" hidden>${t('mínimo 3 vídeos: com menos, tire o nicho', 'minimum 3 videos: with fewer, remove this niche')}</p>
       <div class="grade-videos">${(n.videos || []).map((v, j) => `<div class="item-nicho"><div class="vid" data-n="${i}" data-j="${j}"></div>
         <p class="legenda">${v.titulo ? esc(v.titulo) : lacunaTexto('título do vídeo')}${v.formato ? `<span class="mao">${esc(v.formato)}</span>` : ''}</p></div>`).join('')}</div>
     </div>`).join('');
 
-  paineis.querySelectorAll('[role=tabpanel]').forEach((painel, i) => {
-    const total = (nichos[i].videos || []).length;
-    let falhas = 0;
-    const atualiza = () => { $('.aviso', painel).hidden = total - falhas >= 3; };
+  paineis.querySelectorAll('[role=tabpanel]').forEach((painel) => {
     // espaço sem vídeo (arquivo .mp4 ainda não colocado) some da grade: a marca só vê os vídeos que existem
-    painel.addEventListener('falhou', (e) => { falhas++; const item = e.target.closest('.item-nicho'); if (item) item.hidden = true; atualiza(); });
-    atualiza();
+    painel.addEventListener('falhou', (e) => { const item = e.target.closest('.item-nicho'); if (item) item.hidden = true; });
   });
   paineis.querySelectorAll('.vid').forEach(box => {
     const n = nichos[+box.dataset.n], v = n.videos[+box.dataset.j];
